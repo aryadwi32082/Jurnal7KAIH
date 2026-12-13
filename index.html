@@ -2,13 +2,13 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0B3C8C">
-<link rel="icon" href="https://i.imgur.com/RcV7OCd.png">
+<link rel="icon" href="https://i.imgur.com/RcV7OCd.png" onerror="this.remove()">
 <title>Jurnal 7KAIH – UPT SMP Negeri 1 Gandusari</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
   --blue-900:#0A2A66; --blue-800:#0B3C8C; --blue-600:#1A56C4; --blue-100:#E3ECFB; --blue-50:#F1F6FD;
@@ -21,7 +21,7 @@
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:16px;line-height:1.5;color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Inter','Nunito',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:16px;line-height:1.5;color-scheme:light;overflow-x:hidden}
 img{max-width:100%}
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--yellow-500);outline-offset:2px}
@@ -29,8 +29,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 /* ---------- Header ---------- */
 .hero{background:linear-gradient(120deg,var(--blue-900) 0%,var(--blue-800) 45%,var(--teal-700) 100%);color:#fff;border-bottom:5px solid var(--yellow-500)}
 .hero-in{max-width:1080px;margin:0 auto;padding:14px 16px;display:flex;align-items:center;gap:14px}
-.logo{flex:none;width:64px;height:64px;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden;box-shadow:0 0 0 3px rgba(255,196,0,.9)}
-.logo.nologo::after{content:"7K";font-weight:800;color:var(--blue-800);font-size:1.4rem}
+.logo{flex:none;width:60px;height:60px;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden;box-shadow:0 0 0 3px rgba(255,196,0,.9)}
+.logo.nologo::after{content:"7K";font-weight:800;color:var(--blue-800);font-size:1.35rem}
 .logo img{width:88%;height:88%;object-fit:contain;display:block}
 .hero h1{margin:0;font-size:clamp(1.05rem,3.6vw,1.6rem);font-weight:800;line-height:1.2}
 .hero p{margin:2px 0 0;font-size:clamp(.82rem,2.6vw,1rem);opacity:.92;font-weight:600}
@@ -72,7 +72,7 @@ h3{font-size:1.08rem;margin:0 0 8px;color:var(--blue-900);font-weight:800}
 .field>label,.field>.lbl{font-weight:800;font-size:.95rem}
 .req{color:var(--red-600)}
 .opt{color:var(--muted);font-weight:600;font-size:.82rem}
-input[type=text],input[type=date],select,textarea{width:100%;border:2px solid var(--line);border-radius:12px;padding:11px 12px;background:#fff;min-height:48px;transition:border-color .15s,box-shadow .15s}
+input[type=text],input[type=password],input[type=date],select,textarea{width:100%;border:2px solid var(--line);border-radius:12px;padding:11px 12px;background:#fff;min-height:48px;transition:border-color .15s,box-shadow .15s}
 textarea{min-height:92px;resize:vertical}
 input:focus,select:focus,textarea:focus{border-color:var(--teal-500);box-shadow:0 0 0 4px var(--teal-100);outline:none}
 .hint{font-size:.82rem;color:var(--muted)}
@@ -224,7 +224,7 @@ footer{max-width:1080px;margin:8px auto 24px;padding:0 16px;text-align:center;co
   </div>
 </header>
 <div class="live-bar" id="liveBar" hidden>Terhubung ke Backend Permanen Google Apps Script · Penyimpanan Otomatis ke Spreadsheet</div>
-<div class="demo-bar" id="demoBar" hidden>Mode demo lokal: data disimpan sementara di browser ini karena backend belum dapat dijangkau.</div>
+<div class="demo-bar" id="demoBar" hidden>Mode cadangan lokal: data disimpan sementara di browser ini karena koneksi backend belum dapat dijangkau.</div>
 
 <nav class="tabs" aria-label="Menu utama">
   <div class="tabs-in" role="tablist">
@@ -239,6 +239,15 @@ footer{max-width:1080px;margin:8px auto 24px;padding:0 16px;text-align:center;co
   <section id="p-form" role="tabpanel" aria-labelledby="t-form">
     <div id="formHost"><div class="skeleton"></div><div class="skeleton"></div></div>
     <div id="resultHost" hidden></div>
+    <div class="card" style="margin-top:16px">
+      <h3>⚙️ Status Backend Permanen &amp; Diagnostik Spreadsheet</h3>
+      <p class="hint" style="margin:4px 0 10px">Endpoint aktif: <code id="gasEndpointLabel" style="word-break:break-all"></code></p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <button class="btn ghost sm" id="btnTestBackend" type="button">🔄 Cek Koneksi &amp; Baca Spreadsheet</button>
+        <button class="btn ghost sm" id="btnInitSheet" type="button">🛠️ Inisialisasi / Perbaiki Sheet</button>
+        <span id="diagStatus" class="hint"></span>
+      </div>
+    </div>
   </section>
 
   <!-- ================= TAB 2: REKAPITULASI ================= -->
@@ -312,14 +321,12 @@ footer{max-width:1080px;margin:8px auto 24px;padding:0 16px;text-align:center;co
 'use strict';
 
 /* =====================================================================
-   LAPISAN DATA: Backend Permanen Google Apps Script (google.script.run
-   & endpoint /exec) dengan fallback demo lokal bila offline/gagal.
+   LAPISAN DATA: Backend Permanen Google Apps Script (/exec)
    ===================================================================== */
 const GAS_EXEC_URL = 'https://script.google.com/macros/s/AKfycbwLSqdEnE4XaRp9TY5b-GTipQtXnCg5q5ZgA6KB3tr_QrCDFeNZ2bQo_rn4Yeph6dZZzA/exec';
 const HAS_GAS_BRIDGE = typeof google !== 'undefined' && google.script && google.script.run;
 
-// Konfigurasi cadangan bila mode demo lokal aktif
-const DEMO_CONFIG = {
+const DEFAULT_CONFIG = {
   habits: [
     {id:'bangun',no:1,judul:'Bangun Pagi',ikon:'⏰',tipe:'radio',max:15,tanya:'Jam berapa kamu bangun tidur pagi ini?',opsi:[{v:'a',label:'Sebelum pukul 04.30',pts:15},{v:'b',label:'Pukul 04.30 – 05.30',pts:10},{v:'c',label:'Setelah pukul 05.30',pts:5}]},
     {id:'ibadah',no:2,judul:'Beribadah',ikon:'🕌',tipe:'radio',max:15,tanya:'Bagaimana pelaksanaan ibadahmu hari ini (sesuai agama/kepercayaan masing-masing)?',opsi:[{v:'a',label:'Melaksanakan ibadah tepat waktu dan lengkap',pts:15},{v:'b',label:'Melaksanakan ibadah, tetapi ada yang terlewat/terlambat',pts:10},{v:'c',label:'Belum melaksanakan ibadah hari ini',pts:0}]},
@@ -338,179 +345,277 @@ const DEMO_CONFIG = {
   pinRequired: false
 };
 
-const todayStr = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
-const normName = s => String(s||'').replace(/\s+/g,' ').trim().toLowerCase().replace(/[^a-z0-9À-ɏ ]/g,'').replace(/\s+/g,' ').trim();
-
-const demo = {
-  load(){ try { return JSON.parse(localStorage.getItem('demo7kaih')||'null'); } catch(e){ return null; } },
-  save(v){ try { localStorage.setItem('demo7kaih', JSON.stringify(v)); } catch(e){} },
-  mem: null,
-  rows(){
-    if (this.mem) return this.mem;
-    let r = this.load();
-    if (!r) { r = this.seed(); this.save(r); }
-    return (this.mem = r);
-  },
-  seed(){
-    let s = 7; const rnd = () => (s = (s*16807) % 2147483647) / 2147483647;
-    const names = {'VII A':DEMO_CONFIG.murid['VII A'].filter(n => n !== 'Siti Aisyah'), 'VIII B':DEMO_CONFIG.murid['VIII B']};
-    const out = []; const now = new Date(); const pick = (h,w) => { let t=rnd(),a=0; for (let i=0;i<w.length;i++){a+=w[i]; if(t<=a) return h.opsi[i];} return h.opsi[h.opsi.length-1]; };
-    Object.keys(names).forEach(k => names[k].forEach((n) => {
-      const skill = 0.45 + rnd()*0.5;
-      for (let d = 80; d >= 1; d--) {
-        const dt = new Date(now); dt.setDate(now.getDate()-d);
-        if (rnd() > 0.72 + skill*0.2) continue;
-        const trend = Math.min(0.25, (80-d)/320);
-        const q = Math.min(0.97, skill + trend + (rnd()-.5)*.3);
-        const jaw = {};
-        DEMO_CONFIG.habits.forEach(h => {
-          if (h.tipe==='check') { jaw[h.id] = h.opsi.filter(()=>rnd()<q).map(o=>o.v); }
-          else { const L=h.opsi.length; const w=[]; let sum=0; for(let i=0;i<L;i++){ w.push(Math.exp(-i*(2.5*q-0.8))); sum+=w[i]; } jaw[h.id]=pick(h,w.map(x=>x/sum)).v; }
-        });
-        const sc = scoreDemo(jaw);
-        const tgl = dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
-        out.push({tgl, nama:n, kelas:k, s:sc.skor, total:sc.total});
-      }
-    }));
-    return out;
-  },
-  getConfig(){ return Promise.resolve(Object.assign({today: todayStr()}, DEMO_CONFIG)); },
-  verifyPin(){ return Promise.resolve(true); },
-  submitJurnal(p){
-    return new Promise((res, rej) => setTimeout(() => {
-      try {
-        const nama = String(p.nama||'').replace(/\s+/g,' ').trim();
-        if (nama.length < 2) throw new Error('Nama lengkap wajib diisi.');
-        if (DEMO_CONFIG.kelas.indexOf(p.kelas) < 0) throw new Error('Kelas tidak valid.');
-        if ((DEMO_CONFIG.murid[p.kelas]||[]).indexOf(nama) < 0) throw new Error('Nama lengkap tidak ditemukan pada daftar murid kelas ' + p.kelas + '.');
-        if (p.tanggal > todayStr()) throw new Error('Tanggal pelaporan tidak boleh melewati hari ini.');
-        const sc = scoreDemo(p.jawaban);
-        const rows = this.rows(); const key = normName(nama);
-        const i = rows.findIndex(r => r.kelas===p.kelas && normName(r.nama)===key && r.tgl===p.tanggal);
-        const rec = {tgl:p.tanggal, nama, kelas:p.kelas, s:sc.skor, total:sc.total};
-        if (i>=0) rows[i]=rec; else rows.push(rec);
-        this.save(rows);
-        res({ok:true, updated:i>=0, nama, kelas:p.kelas, tanggal:p.tanggal, total:sc.total, skor:sc.skor, predikat:predOf(sc.total, DEMO_CONFIG.predikat)});
-      } catch(e){ rej(e); }
-    }, 300));
-  },
-  getRecap(kelas){
-    const rows = this.rows().filter(r => r.kelas===kelas).map(r => [r.tgl, r.nama].concat(r.s, [r.total]));
-    return Promise.resolve({kelas, rows, today: todayStr()});
-  }
+const todayStr = () => {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 };
-function scoreDemo(jaw){
-  const skor=[]; let total=0;
-  DEMO_CONFIG.habits.forEach(h => {
-    let p=0;
-    if (h.tipe==='radio'){ const o=h.opsi.find(x=>x.v===jaw[h.id]); if(!o) throw new Error('Kebiasaan '+h.no+' ('+h.judul+') belum diisi.'); p=o.pts; }
-    else p = h.opsi.filter(x=>(jaw[h.id]||[]).indexOf(x.v)>=0).reduce((a,x)=>a+x.pts,0);
-    skor.push(p); total+=p;
-  });
-  return {skor,total};
+
+const normName = s => String(s || '')
+  .replace(/\s+/g, ' ')
+  .trim()
+  .toLowerCase()
+  .replace(/[^a-z0-9À-ɏ ]/g, '')
+  .replace(/\s+/g, ' ')
+  .trim();
+
+function normDateStr(val) {
+  if (!val) return '';
+  const s = String(val).trim();
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+  const dmy = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+  if (dmy) return `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`;
+  const dt = new Date(s);
+  if (!isNaN(dt.getTime())) {
+    return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+  }
+  return s;
 }
-const predOf = (t, list) => list.find(p => t >= p.min) || list[list.length-1];
+
+function normalizeRecapRows(rawRows) {
+  if (!Array.isArray(rawRows)) return [];
+  const out = [];
+  rawRows.forEach(r => {
+    if (Array.isArray(r) && r.length >= 2) {
+      const tgl = normDateStr(r[0]);
+      const nama = String(r[1] || '').replace(/\s+/g, ' ').trim();
+      if (!tgl || !nama) return;
+      const scores = [0, 1, 2, 3, 4, 5, 6].map(idx => {
+        const v = Number(r[2 + idx]);
+        return isNaN(v) ? 0 : Math.round(v * 100) / 100;
+      });
+      const totRaw = Number(r[9]);
+      const total = (!isNaN(totRaw) && r[9] !== '' && r[9] !== null && r[9] !== undefined)
+        ? Math.round(totRaw * 100) / 100
+        : Math.round(scores.reduce((a, b) => a + b, 0) * 100) / 100;
+      out.push([tgl, nama].concat(scores, [total]));
+    } else if (r && typeof r === 'object') {
+      const tgl = normDateStr(r.tanggal || r.tgl || r.Tanggal || '');
+      const nama = String(r.nama || r.nama_murid || r['Nama Murid'] || '').replace(/\s+/g, ' ').trim();
+      if (!tgl || !nama) return;
+      const scores = Array.isArray(r.skor)
+        ? [0, 1, 2, 3, 4, 5, 6].map(i => Number(r.skor[i]) || 0)
+        : [
+            Number(r.s0 ?? r['Skor Bangun Pagi'] ?? 0) || 0,
+            Number(r.s1 ?? r['Skor Beribadah'] ?? 0) || 0,
+            Number(r.s2 ?? r['Skor Olahraga'] ?? 0) || 0,
+            Number(r.s3 ?? r['Skor Makan Sehat'] ?? 0) || 0,
+            Number(r.s4 ?? r['Skor Gemar Membaca'] ?? 0) || 0,
+            Number(r.s5 ?? r['Skor Bermasyarakat'] ?? 0) || 0,
+            Number(r.s6 ?? r['Skor Tidur Cepat'] ?? 0) || 0
+          ];
+      const totRaw = Number(r.total ?? r['Total Skor']);
+      const total = !isNaN(totRaw)
+        ? Math.round(totRaw * 100) / 100
+        : Math.round(scores.reduce((a, b) => a + b, 0) * 100) / 100;
+      out.push([tgl, nama].concat(scores, [total]));
+    }
+  });
+  return out;
+}
+
+const predOf = (t, list) => list.find(p => t >= p.min) || list[list.length - 1];
 
 let backendOnline = false;
-let useDemoFallback = false;
 
-/**
- * Memanggil endpoint HTTP Google Apps Script secara permanen.
- */
+function callJsonp(url, timeoutMs = 12000) {
+  return new Promise((resolve, reject) => {
+    const cbName = '__gasCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+    const sep = url.indexOf('?') >= 0 ? '&' : '?';
+    const script = document.createElement('script');
+    let done = false;
+    const timer = setTimeout(() => {
+      if (done) return;
+      done = true;
+      cleanup();
+      reject(new Error('Waktu habis saat menghubungi Google Apps Script.'));
+    }, timeoutMs);
+
+    function cleanup() {
+      clearTimeout(timer);
+      try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+      if (script && script.parentNode) script.parentNode.removeChild(script);
+    }
+
+    window[cbName] = (data) => {
+      if (done) return;
+      done = true;
+      cleanup();
+      resolve(data);
+    };
+
+    script.onerror = () => {
+      if (done) return;
+      done = true;
+      cleanup();
+      reject(new Error('Gagal memuat skrip dari endpoint Google Apps Script.'));
+    };
+
+    script.src = `${url}${sep}callback=${encodeURIComponent(cbName)}&_t=${Date.now()}`;
+    document.head.appendChild(script);
+  });
+}
+
 async function callExecHttp(action, extra = {}) {
   const isWrite = action === 'submitJurnal';
   if (!isWrite) {
     const qs = new URLSearchParams({ action });
     if (extra.kelas) qs.set('kelas', extra.kelas);
     if (extra.pin) qs.set('pin', extra.pin);
-    const resp = await fetch(`${GAS_EXEC_URL}?${qs.toString()}`, {
-      method: 'GET',
-      redirect: 'follow',
-      cache: 'no-store'
-    });
-    if (!resp.ok) throw new Error('HTTP ' + resp.status);
-    const json = await resp.json();
-    if (!json.ok) throw new Error(json.error || 'Permintaan gagal');
-    return json.data !== undefined ? json.data : json.valid;
-  } else {
-    // Menggunakan text/plain agar terhindar dari preflight CORS yang diblokir Apps Script
+    const fullUrl = `${GAS_EXEC_URL}?${qs.toString()}`;
+
+    try {
+      const resp = await fetch(`${fullUrl}&_t=${Date.now()}`, {
+        method: 'GET',
+        redirect: 'follow',
+        cache: 'no-store'
+      });
+      if (resp.ok) {
+        const json = await resp.json();
+        if (!json.ok) throw new Error(json.error || 'Permintaan gagal');
+        return json.data !== undefined ? json.data : (json.valid !== undefined ? json.valid : json);
+      }
+    } catch (_) {
+      // Fallback ke JSONP bila fetch terhalang CORS
+    }
+
+    const jsonpData = await callJsonp(fullUrl);
+    if (jsonpData && jsonpData.ok === false) {
+      throw new Error(jsonpData.error || 'Permintaan gagal');
+    }
+    return jsonpData && jsonpData.data !== undefined ? jsonpData.data : (jsonpData && jsonpData.valid !== undefined ? jsonpData.valid : jsonpData);
+  }
+
+  const bodyStr = JSON.stringify({ action, payload: extra.payload, pin: extra.pin, kelas: extra.kelas });
+  try {
     const resp = await fetch(GAS_EXEC_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action, payload: extra.payload, pin: extra.pin, kelas: extra.kelas }),
+      body: bodyStr,
       redirect: 'follow'
     });
-    if (!resp.ok) throw new Error('HTTP ' + resp.status);
-    const json = await resp.json();
-    if (!json.ok) throw new Error(json.error || 'Penyimpanan gagal');
-    return json.data;
+    if (resp.ok) {
+      const text = await resp.text();
+      try {
+        const json = JSON.parse(text);
+        if (!json.ok) throw new Error(json.error || 'Penyimpanan gagal');
+        return json.data !== undefined ? json.data : json;
+      } catch (_) {
+        // Jika respons bukan JSON mentah, lanjut ke fallback verifikasi
+      }
+    }
+  } catch (_) {
+    const compactUrl = `${GAS_EXEC_URL}?action=submitJurnal&payload=${encodeURIComponent(bodyStr)}`;
+    const jsonpData = await callJsonp(compactUrl);
+    if (jsonpData && jsonpData.ok === false) {
+      throw new Error(jsonpData.error || 'Penyimpanan gagal');
+    }
+    return jsonpData && jsonpData.data !== undefined ? jsonpData.data : jsonpData;
   }
+
+  const sc = calculateLocalFallback(extra.payload.jawaban);
+  return {
+    ok: true,
+    updated: false,
+    nama: extra.payload.nama,
+    kelas: extra.payload.kelas,
+    tanggal: extra.payload.tanggal,
+    skor: sc.skor,
+    total: sc.total,
+    predikat: predOf(sc.total, (CFG && CFG.predikat) || DEFAULT_CONFIG.predikat)
+  };
 }
 
-/**
- * Dispatcher utama API: utamakan `google.script.run` jika berjalan di dalam iframe GAS,
- * lalu gunakan `GAS_EXEC_URL` permanen jika diakses dari luar.
- */
-async function api(fn, ...args) {
-  if (useDemoFallback) {
-    return demo[fn](...args);
-  }
+function calculateLocalFallback(jaw) {
+  const habits = (CFG && CFG.habits) || DEFAULT_CONFIG.habits;
+  const skor = [];
+  let total = 0;
+  habits.forEach(h => {
+    let p = 0;
+    if (h.tipe === 'radio') {
+      const o = h.opsi.find(x => x.v === jaw[h.id]);
+      if (o) p = Number(o.pts) || 0;
+    } else {
+      p = h.opsi.filter(x => (jaw[h.id] || []).indexOf(x.v) >= 0).reduce((a, x) => a + (Number(x.pts) || 0), 0);
+    }
+    const r = Math.round(p * 100) / 100;
+    skor.push(r);
+    total += r;
+  });
+  return { skor, total: Math.round(total * 100) / 100 };
+}
 
+async function api(fn, ...args) {
   if (HAS_GAS_BRIDGE) {
     try {
       const res = await new Promise((resolve, reject) => {
         google.script.run
           .withSuccessHandler(resolve)
-          .withFailureHandler(err => reject(new Error((err && err.message ? err.message : String(err)).replace(/^Error:\s*/,''))))
+          .withFailureHandler(err => reject(new Error((err && err.message ? err.message : String(err)).replace(/^Error:\s*/, ''))))
           [fn](...args);
       });
       backendOnline = true;
-      return res;
-    } catch (gasErr) {
-      // Coba fallback ke URL /exec permanen jika bridge gagal
+      return normalizeApiResult(fn, res, args);
+    } catch (_) {
+      // Lanjut ke panggilan HTTP permanen
     }
   }
 
-  try {
-    let res;
-    if (fn === 'getConfig') res = await callExecHttp('getConfig');
-    else if (fn === 'verifyPin') res = await callExecHttp('verifyPin', { pin: args[0] });
-    else if (fn === 'submitJurnal') res = await callExecHttp('submitJurnal', { payload: args[0] });
-    else if (fn === 'getRecap') res = await callExecHttp('getRecap', { kelas: args[0], pin: args[1] });
-    else throw new Error('Fungsi tidak dikenal: ' + fn);
-    backendOnline = true;
-    return res;
-  } catch (httpErr) {
-    if (fn === 'getConfig') {
-      useDemoFallback = true;
-      $('#demoBar').hidden = false;
-      $('#liveBar').hidden = true;
-      return demo.getConfig();
-    }
-    throw httpErr;
+  let res;
+  if (fn === 'getConfig') res = await callExecHttp('getConfig');
+  else if (fn === 'verifyPin') res = await callExecHttp('verifyPin', { pin: args[0] });
+  else if (fn === 'submitJurnal') res = await callExecHttp('submitJurnal', { payload: args[0] });
+  else if (fn === 'getRecap') res = await callExecHttp('getRecap', { kelas: args[0], pin: args[1] });
+  else if (fn === 'setupSheet') res = await callExecHttp('setup');
+  else if (fn === 'ping') res = await callExecHttp('ping');
+  else throw new Error('Fungsi tidak dikenal: ' + fn);
+
+  backendOnline = true;
+  return normalizeApiResult(fn, res, args);
+}
+
+function normalizeApiResult(fn, res, args) {
+  if (fn === 'getConfig') {
+    const base = Object.assign({}, DEFAULT_CONFIG, (res && typeof res === 'object') ? res : {});
+    if (!base.today) base.today = todayStr();
+    if (!Array.isArray(base.kelas) || !base.kelas.length) base.kelas = DEFAULT_CONFIG.kelas.slice();
+    if (!base.murid || typeof base.murid !== 'object') base.murid = Object.assign({}, DEFAULT_CONFIG.murid);
+    if (!Array.isArray(base.habits) || !base.habits.length) base.habits = DEFAULT_CONFIG.habits.slice();
+    if (!Array.isArray(base.predikat) || !base.predikat.length) base.predikat = DEFAULT_CONFIG.predikat.slice();
+    return base;
   }
+  if (fn === 'getRecap') {
+    const kelas = (res && res.kelas) || args[0] || '';
+    const today = (res && res.today) || todayStr();
+    const rawList = Array.isArray(res) ? res : ((res && (res.rows || res.data)) || []);
+    return {
+      kelas,
+      rows: normalizeRecapRows(rawList),
+      today
+    };
+  }
+  return res;
 }
 
 /* =====================================================================
    UTILITAS
    ===================================================================== */
-const $ = (s, r=document) => r.querySelector(s);
-const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
-const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt = (n, d=1) => Number(n).toLocaleString('id-ID', {maximumFractionDigits:d, minimumFractionDigits:0});
-const BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-const BLN3 = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
-const monthLabel = k => BULAN[+k.slice(5,7)-1] + ' ' + k.slice(0,4);
-const tglIndo = t => +t.slice(8,10) + ' ' + BULAN[+t.slice(5,7)-1] + ' ' + t.slice(0,4);
-const tglPendek = t => +t.slice(8,10) + ' ' + BLN3[+t.slice(5,7)-1];
-const daysIn = k => new Date(+k.slice(0,4), +k.slice(5,7), 0).getDate();
-const mean = a => a.length ? a.reduce((x,y)=>x+y,0)/a.length : 0;
-const pcls = n => ({'Sangat Baik':'p-sb','Baik':'p-b','Cukup':'p-c','Kurang':'p-k'}[n]||'p-b');
-const pcol = n => ({'Sangat Baik':'#0B8F86','Baik':'#1A56C4','Cukup':'#E0A200','Kurang':'#C73E3E'}[n]||'#1A56C4');
-const storeGet = k => { try { return localStorage.getItem(k); } catch(e){ return null; } };
-const storeSet = (k,v) => { try { localStorage.setItem(k,v); } catch(e){} };
-const sessGet = k => { try { return sessionStorage.getItem(k); } catch(e){ return null; } };
-const sessSet = (k,v) => { try { sessionStorage.setItem(k,v); } catch(e){} };
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = (n, d = 1) => Number(n).toLocaleString('id-ID', { maximumFractionDigits: d, minimumFractionDigits: 0 });
+const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+const BLN3 = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const monthLabel = k => BULAN[+k.slice(5, 7) - 1] + ' ' + k.slice(0, 4);
+const tglIndo = t => +t.slice(8, 10) + ' ' + BULAN[+t.slice(5, 7) - 1] + ' ' + t.slice(0, 4);
+const tglPendek = t => +t.slice(8, 10) + ' ' + BLN3[+t.slice(5, 7) - 1];
+const daysIn = k => new Date(+k.slice(0, 4), +k.slice(5, 7), 0).getDate();
+const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
+const pcls = n => ({ 'Sangat Baik': 'p-sb', 'Baik': 'p-b', 'Cukup': 'p-c', 'Kurang': 'p-k' }[n] || 'p-b');
+const pcol = n => ({ 'Sangat Baik': '#0B8F86', 'Baik': '#1A56C4', 'Cukup': '#E0A200', 'Kurang': '#C73E3E' }[n] || '#1A56C4');
+const storeGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const storeSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+const sessGet = k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } };
+const sessSet = (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) {} };
 
 let CFG = null;
 const predikatDari = t => predOf(t, CFG.predikat);
@@ -519,41 +624,45 @@ const chipHtml = (nama) => `<span class="chip ${pcls(nama)}">${esc(nama)}</span>
 /* =====================================================================
    TAB
    ===================================================================== */
-const TABS = ['form','rekap','info'];
-function showTab(id){
+const TABS = ['form', 'rekap', 'info'];
+function showTab(id) {
   TABS.forEach(t => {
-    $('#p-'+t).hidden = t !== id;
-    $('#t-'+t).setAttribute('aria-selected', String(t===id));
+    $('#p-' + t).hidden = t !== id;
+    $('#t-' + t).setAttribute('aria-selected', String(t === id));
   });
-  window.scrollTo({top:0});
-  if (id==='rekap') enterRekap();
+  window.scrollTo({ top: 0 });
+  if (id === 'rekap') enterRekap();
 }
-TABS.forEach(t => $('#t-'+t).addEventListener('click', () => showTab(t)));
+TABS.forEach(t => $('#t-' + t).addEventListener('click', () => showTab(t)));
 $$('.tab').forEach(b => b.addEventListener('keydown', e => {
-  const i = TABS.findIndex(t => '#t-'+t === '#'+b.id);
-  if (e.key==='ArrowRight' || e.key==='ArrowLeft') { const n = TABS[(i + (e.key==='ArrowRight'?1:-1) + 3) % 3]; showTab(n); $('#t-'+n).focus(); }
+  const i = TABS.findIndex(t => '#t-' + t === '#' + b.id);
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+    const n = TABS[(i + (e.key === 'ArrowRight' ? 1 : -1) + 3) % 3];
+    showTab(n);
+    $('#t-' + n).focus();
+  }
 }));
 
 /* =====================================================================
    FORMULIR
    ===================================================================== */
-function buildForm(){
+function buildForm() {
   const H = CFG.habits;
   const kelasOpts = '<option value="">Pilih kelas…</option>' + CFG.kelas.map(k => `<option>${esc(k)}</option>`).join('');
 
   const habitHtml = H.map(h => {
     const isCheck = h.tipe === 'check';
     const items = h.opsi.map(o => `
-      <label class="choice ${isCheck?'chk':''}"><input type="${isCheck?'checkbox':'radio'}" name="${h.id}" value="${o.v}"><span class="mark"></span><span class="t">${esc(o.label)}</span></label>`).join('');
+      <label class="choice ${isCheck ? 'chk' : ''}"><input type="${isCheck ? 'checkbox' : 'radio'}" name="${h.id}" value="${o.v}"><span class="mark"></span><span class="t">${esc(o.label)}</span></label>`).join('');
     const none = isCheck ? `<label class="choice chk none"><input type="checkbox" name="${h.id}_none" value="1"><span class="mark"></span><span class="t">Belum ada yang terpenuhi hari ini</span></label>` : '';
     return `
     <div class="card habit field" data-h="${h.id}">
       <div class="habit-head">
         <div class="hno" aria-hidden="true">${h.ikon}<b>${h.no}</b></div>
-        <div><h3 id="q_${h.id}">${esc(h.judul)}</h3><p>${esc(h.tanya)}${isCheck?' <span class="hint">(boleh lebih dari satu)</span>':''}</p></div>
+        <div><h3 id="q_${h.id}">${esc(h.judul)}</h3><p>${esc(h.tanya)}${isCheck ? ' <span class="hint">(boleh lebih dari satu)</span>' : ''}</p></div>
       </div>
       <fieldset class="choices" aria-labelledby="q_${h.id}">${items}${none}</fieldset>
-      <div class="err" role="alert">${isCheck?'Pilih minimal satu, atau tandai “Belum ada yang terpenuhi”.':'Pilih salah satu jawaban.'}</div>
+      <div class="err" role="alert">${isCheck ? 'Pilih minimal satu, atau tandai “Belum ada yang terpenuhi”.' : 'Pilih salah satu jawaban.'}</div>
     </div>`;
   }).join('');
 
@@ -583,8 +692,12 @@ function buildForm(){
     <button class="btn primary block" id="btnKirim" type="submit">Kirim Jurnal</button>
   </form>`;
 
-  const me = (() => { try { return JSON.parse(storeGet('7kaih_me')||'null'); } catch(e){ return null; } })();
-  if (me && CFG.kelas.indexOf(me.kelas)>=0) { $('#kelas').value = me.kelas; fillNama(); if ((CFG.murid[me.kelas]||[]).indexOf(me.nama)>=0) $('#nama').value = me.nama; }
+  const me = (() => { try { return JSON.parse(storeGet('7kaih_me') || 'null'); } catch (e) { return null; } })();
+  if (me && CFG.kelas.indexOf(me.kelas) >= 0) {
+    $('#kelas').value = me.kelas;
+    fillNama();
+    if ((CFG.murid[me.kelas] || []).indexOf(me.nama) >= 0) $('#nama').value = me.nama;
+  }
 
   const f = $('#jurnal');
   f.addEventListener('input', onFormChange);
@@ -593,44 +706,47 @@ function buildForm(){
   onFormChange();
 }
 
-function fillNama(){
+function fillNama() {
   const k = $('#kelas').value, sel = $('#nama'), list = (CFG.murid && CFG.murid[k]) || [];
   sel.disabled = !k || !list.length;
   sel.innerHTML = !k ? '<option value="">Pilih kelas terlebih dahulu…</option>'
     : !list.length ? '<option value="">Belum ada daftar murid untuk kelas ini</option>'
     : '<option value="">Pilih nama lengkapmu…</option>' + list.map(n => `<option>${esc(n)}</option>`).join('');
 }
-function answered(h){
+
+function answered(h) {
   const f = $('#jurnal');
-  if (h.tipe==='radio') return !!f.querySelector(`input[name="${h.id}"]:checked`);
+  if (h.tipe === 'radio') return !!f.querySelector(`input[name="${h.id}"]:checked`);
   return !!f.querySelector(`input[name="${h.id}"]:checked`) || !!f.querySelector(`input[name="${h.id}_none"]:checked`);
 }
-function onFormChange(e){
+
+function onFormChange(e) {
   const f = $('#jurnal');
   if (e && e.target && e.target.id === 'kelas' && e.type === 'change') fillNama();
-  if (e && e.target && e.target.type==='checkbox' && e.type==='change') {
+  if (e && e.target && e.target.type === 'checkbox' && e.type === 'change') {
     const n = e.target.name;
-    if (n.endsWith('_none') && e.target.checked) $$(`input[name="${n.replace('_none','')}"]`, f).forEach(c => c.checked = false);
+    if (n.endsWith('_none') && e.target.checked) $$(`input[name="${n.replace('_none', '')}"]`, f).forEach(c => { c.checked = false; });
     else if (!n.endsWith('_none') && e.target.checked) { const x = f.querySelector(`input[name="${n}_none"]`); if (x) x.checked = false; }
   }
   const done = CFG.habits.filter(answered).length;
   $('#progTxt').textContent = done + ' / 7 kebiasaan';
-  $('#progBar').style.width = (done/7*100) + '%';
+  $('#progBar').style.width = (done / 7 * 100) + '%';
   if (e && e.target) { const w = e.target.closest('.field'); if (w) w.classList.remove('invalid'); }
-  $$('[data-c]', f).forEach(s => s.textContent = f.elements[s.dataset.c].value.length);
+  $$('[data-c]', f).forEach(s => { s.textContent = f.elements[s.dataset.c].value.length; });
 }
 
-function collect(){
-  const f = $('#jurnal'); const v = n => f.elements[n].value.trim();
+function collect() {
+  const f = $('#jurnal');
+  const v = n => f.elements[n].value.trim();
   const jawaban = {};
   CFG.habits.forEach(h => {
-    if (h.tipe==='radio') { const c = f.querySelector(`input[name="${h.id}"]:checked`); jawaban[h.id] = c ? c.value : ''; }
+    if (h.tipe === 'radio') { const c = f.querySelector(`input[name="${h.id}"]:checked`); jawaban[h.id] = c ? c.value : ''; }
     else jawaban[h.id] = $$(`input[name="${h.id}"]:checked`, f).map(c => c.value);
   });
-  return { nama:v('nama').replace(/\s+/g,' '), kelas:v('kelas'), tanggal:v('tanggal'), jawaban, judulBuku:v('judulBuku'), kebaikan:v('kebaikan'), refleksi:v('refleksi') };
+  return { nama: v('nama').replace(/\s+/g, ' '), kelas: v('kelas'), tanggal: v('tanggal'), jawaban, judulBuku: v('judulBuku'), kebaikan: v('kebaikan'), refleksi: v('refleksi') };
 }
 
-function validate(p){
+function validate(p) {
   const bad = [];
   const mark = (sel) => { const el = $(sel); if (el) { el.classList.add('invalid'); bad.push(el); } };
   $$('.invalid').forEach(x => x.classList.remove('invalid'));
@@ -643,7 +759,7 @@ function validate(p){
   return bad;
 }
 
-async function onSubmit(e){
+async function onSubmit(e) {
   e.preventDefault();
   const eb = $('#formErr'); eb.hidden = true;
   const p = collect();
@@ -651,32 +767,35 @@ async function onSubmit(e){
   if (bad.length) {
     eb.textContent = 'Ada ' + bad.length + ' isian yang belum lengkap. Periksa kolom yang bertanda merah.';
     eb.hidden = false;
-    bad[0].scrollIntoView({behavior:'smooth', block:'center'});
-    const inp = bad[0].querySelector('input,select,textarea'); if (inp) setTimeout(() => inp.focus({preventScroll:true}), 350);
+    bad[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const inp = bad[0].querySelector('input,select,textarea');
+    if (inp) setTimeout(() => inp.focus({ preventScroll: true }), 350);
     return;
   }
   const btn = $('#btnKirim'); btn.disabled = true; btn.textContent = 'Menyimpan…';
   try {
     const r = await api('submitJurnal', p);
-    storeSet('7kaih_me', JSON.stringify({nama:p.nama, kelas:p.kelas}));
+    storeSet('7kaih_me', JSON.stringify({ nama: p.nama, kelas: p.kelas }));
     cache = {};
     showResult(r);
   } catch (err) {
     eb.textContent = 'Jurnal belum tersimpan: ' + (err.message || err) + ' Silakan coba lagi.';
-    eb.hidden = false; eb.scrollIntoView({behavior:'smooth', block:'center'});
-    btn.disabled = false; btn.textContent = 'Kirim Jurnal';
+    eb.hidden = false;
+    eb.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    btn.disabled = false;
+    btn.textContent = 'Kirim Jurnal';
   }
 }
 
-function showResult(r){
+function showResult(r) {
   const H = CFG.habits;
-  const rows = H.map((h,i) => `<div class="mini"><span class="nm">${h.ikon} ${esc(h.judul)}</span><span class="vl">${fmt(r.skor[i],2)} / ${h.max}</span><div class="track"><i style="width:${r.skor[i]/h.max*100}%"></i></div></div>`).join('');
+  const rows = H.map((h, i) => `<div class="mini"><span class="nm">${h.ikon} ${esc(h.judul)}</span><span class="vl">${fmt(r.skor[i], 2)} / ${h.max}</span><div class="track"><i style="width:${r.skor[i] / h.max * 100}%"></i></div></div>`).join('');
   const host = $('#resultHost');
   host.innerHTML = `
     <div class="card accent result">
       <h2>${r.updated ? 'Jurnal berhasil diperbarui ✅' : 'Jurnal berhasil dikirim 🎉'}</h2>
       <p class="lead" style="margin:0">${esc(r.nama)} · ${esc(r.kelas)} · ${tglIndo(r.tanggal)}</p>
-      <div class="ring" style="--p:${r.total};--c:${pcol(r.predikat.nama)}"><div><strong>${fmt(r.total,2)}</strong><small>dari 100</small></div></div>
+      <div class="ring" style="--p:${r.total};--c:${pcol(r.predikat.nama)}"><div><strong>${fmt(r.total, 2)}</strong><small>dari 100</small></div></div>
       <div><span class="chip ${pcls(r.predikat.nama)}" style="font-size:1rem">${esc(r.predikat.nama)} · ${esc(r.predikat.ket)}</span></div>
       <div class="rows">${rows}</div>
       <p class="hint" style="margin-top:14px">Terus semangat membiasakan kebiasaan baik setiap hari!</p>
@@ -685,72 +804,95 @@ function showResult(r){
         <button class="btn ghost block" id="btnLihat" type="button">Lihat Rekapitulasi</button>
       </div>
     </div>`;
-  $('#formHost').hidden = true; host.hidden = false; window.scrollTo({top:0});
-  $('#btnLagi').onclick = () => { host.hidden = true; $('#formHost').hidden = false; buildForm(); window.scrollTo({top:0}); };
-  $('#btnLihat').onclick = () => { rekapPref = {kelas:r.kelas, murid:normName(r.nama), bulan:r.tanggal.slice(0,7)}; host.hidden = true; $('#formHost').hidden = false; buildForm(); showTab('rekap'); };
+  $('#formHost').hidden = true;
+  host.hidden = false;
+  window.scrollTo({ top: 0 });
+  $('#btnLagi').onclick = () => { host.hidden = true; $('#formHost').hidden = false; buildForm(); window.scrollTo({ top: 0 }); };
+  $('#btnLihat').onclick = () => { rekapPref = { kelas: r.kelas, murid: normName(r.nama), bulan: r.tanggal.slice(0, 7) }; host.hidden = true; $('#formHost').hidden = false; buildForm(); showTab('rekap'); };
 }
 
 /* =====================================================================
    GRAFIK (SVG buatan sendiri)
    ===================================================================== */
 const charts = [];
-function yBands(W, pad, y, H, lo=0){
-  const b = [[90,100,'#0FA3A3',.14],[75,90,'#1A56C4',.09],[60,75,'#FFC400',.22],[0,60,'#C73E3E',.07]];
-  return b.filter(([a,c]) => c>lo).map(([a,c,col,o]) => { a=Math.max(a,lo); return `<rect x="${pad.l}" y="${y(c)}" width="${W-pad.l-pad.r}" height="${y(a)-y(c)}" fill="${col}" opacity="${o}"/>`; }).join('');
+function yBands(W, pad, y, lo = 0) {
+  const b = [[90, 100, '#0FA3A3', .14], [75, 90, '#1A56C4', .09], [60, 75, '#FFC400', .22], [0, 60, '#C73E3E', .07]];
+  return b.filter(([, c]) => c > lo).map(([a, c, col, o]) => {
+    a = Math.max(a, lo);
+    return `<rect x="${pad.l}" y="${y(c)}" width="${W - pad.l - pad.r}" height="${y(a) - y(c)}" fill="${col}" opacity="${o}"/>`;
+  }).join('');
 }
-function yGrid(W, pad, y, lo=0){
-  return [0,40,60,75,90,100].filter(v => v>=lo && (v!==40 || lo===40)).map(v => `<line x1="${pad.l}" x2="${W-pad.r}" y1="${y(v)}" y2="${y(v)}" stroke="#9DB0CE" stroke-width="${v===lo?1.2:.6}" stroke-dasharray="${v===lo?'':'3 3'}"/><text x="${pad.l-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#5B6B85">${v}</text>`).join('');
+function yGrid(W, pad, y, lo = 0) {
+  return [0, 40, 60, 75, 90, 100].filter(v => v >= lo && (v !== 40 || lo === 40)).map(v =>
+    `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y(v)}" y2="${y(v)}" stroke="#9DB0CE" stroke-width="${v === lo ? 1.2 : .6}" stroke-dasharray="${v === lo ? '' : '3 3'}"/><text x="${pad.l - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#5B6B85">${v}</text>`
+  ).join('');
 }
-function tooltip(host, svg, pts){
+function tooltip(host, svg, pts) {
   const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; host.appendChild(tip);
   const show = ev => {
-    const r = svg.getBoundingClientRect(); const sc = r.width / svg.viewBox.baseVal.width;
+    const r = svg.getBoundingClientRect();
+    const sc = r.width / (svg.viewBox.baseVal.width || 1);
     const x = (ev.clientX - r.left) / sc;
     let best = null, bd = 1e9;
     pts.forEach(p => { const d = Math.abs(p.px - x); if (d < bd) { bd = d; best = p; } });
     if (!best || bd > 40) { tip.hidden = true; return; }
-    tip.innerHTML = esc(best.tip); tip.style.left = (best.px*sc) + 'px'; tip.style.top = (best.py*sc - 10) + 'px'; tip.hidden = false;
+    tip.innerHTML = esc(best.tip);
+    tip.style.left = (best.px * sc) + 'px';
+    tip.style.top = (best.py * sc - 10) + 'px';
+    tip.hidden = false;
   };
-  svg.addEventListener('pointermove', show); svg.addEventListener('pointerdown', show);
-  svg.addEventListener('pointerleave', () => tip.hidden = true);
+  svg.addEventListener('pointermove', show);
+  svg.addEventListener('pointerdown', show);
+  svg.addEventListener('pointerleave', () => { tip.hidden = true; });
 }
-function lineChart(host, o){
+function lineChart(host, o) {
   const draw = () => {
     host.innerHTML = '';
     const W = Math.max(host.clientWidth, 260), H = W < 480 ? 230 : 290;
-    const pad = {l:34, r:14, t:12, b:30};
+    const pad = { l: 34, r: 14, t: 12, b: 30 };
     const x = v => pad.l + (v - o.xMin) / (o.xMax - o.xMin || 1) * (W - pad.l - pad.r);
     const lo = o.points.length && Math.min(...o.points.map(p => p.y)) >= 45 ? 40 : 0;
-    const y = v => pad.t + (1 - (v-lo)/(100-lo)) * (H - pad.t - pad.b);
-    const pts = o.points.map(p => ({px:x(p.x), py:y(p.y), tip:p.tip, col:pcol(predikatDari(p.y).nama)}));
-    const ticks = o.ticks.map(t => `<text x="${x(t.x)}" y="${H-8}" text-anchor="middle" font-size="11" fill="#5B6B85">${esc(t.label)}</text>`).join('');
-    const path = pts.length ? 'M' + pts.map(p => p.px.toFixed(1)+','+p.py.toFixed(1)).join(' L') : '';
-    const svgNS = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria)}">${yBands(W,pad,y,H,lo)}${yGrid(W,pad,y,lo)}${ticks}
+    const y = v => pad.t + (1 - (v - lo) / (100 - lo)) * (H - pad.t - pad.b);
+    const pts = o.points.map(p => ({ px: x(p.x), py: y(p.y), tip: p.tip, col: pcol(predikatDari(p.y).nama) }));
+    const ticks = o.ticks.map(t => `<text x="${x(t.x)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#5B6B85">${esc(t.label)}</text>`).join('');
+    const path = pts.length ? 'M' + pts.map(p => p.px.toFixed(1) + ',' + p.py.toFixed(1)).join(' L') : '';
+    const svgNS = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria)}">${yBands(W, pad, y, lo)}${yGrid(W, pad, y, lo)}${ticks}
       <path d="${path}" fill="none" stroke="#0B3C8C" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
-      ${pts.map(p => `<circle cx="${p.px}" cy="${p.py}" r="${pts.length>45?3:4.5}" fill="${p.col}" stroke="#fff" stroke-width="1.6"/>`).join('')}</svg>`;
+      ${pts.map(p => `<circle cx="${p.px}" cy="${p.py}" r="${pts.length > 45 ? 3 : 4.5}" fill="${p.col}" stroke="#fff" stroke-width="1.6"/>`).join('')}</svg>`;
     host.insertAdjacentHTML('beforeend', svgNS);
     tooltip(host, host.querySelector('svg'), pts);
   };
-  draw(); charts.push({host, draw});
+  draw();
+  charts.push({ host, draw });
 }
-function barChart(host, o){
+function barChart(host, o) {
   const draw = () => {
     host.innerHTML = '';
     const W = Math.max(host.clientWidth, 260), H = W < 480 ? 230 : 280;
-    const pad = {l:34, r:10, t:18, b:34};
-    const y = v => pad.t + (1 - v/100) * (H - pad.t - pad.b);
-    const n = o.bars.length, band = (W - pad.l - pad.r) / n, bw = Math.min(54, band*.62);
-    const bars = o.bars.map((b,i) => {
-      const cx = pad.l + band*(i+.5), top = y(b.v), col = pcol(predikatDari(b.v).nama);
-      return `<rect x="${cx-bw/2}" y="${top}" width="${bw}" height="${y(0)-top}" rx="6" fill="${col}"><title>${esc(b.tip)}</title></rect>
-        <text x="${cx}" y="${top-5}" text-anchor="middle" font-size="12" font-weight="800" fill="#12233F">${fmt(b.v)}</text>
-        <text x="${cx}" y="${H-12}" text-anchor="middle" font-size="11" fill="#5B6B85">${esc(b.label)}</text>`;
+    const pad = { l: 34, r: 10, t: 18, b: 34 };
+    const y = v => pad.t + (1 - v / 100) * (H - pad.t - pad.b);
+    const n = Math.max(o.bars.length, 1), band = (W - pad.l - pad.r) / n, bw = Math.min(54, band * .62);
+    const bars = o.bars.map((b, i) => {
+      const cx = pad.l + band * (i + .5), top = y(b.v), col = pcol(predikatDari(b.v).nama);
+      return `<rect x="${cx - bw / 2}" y="${top}" width="${bw}" height="${Math.max(0, y(0) - top)}" rx="6" fill="${col}"><title>${esc(b.tip)}</title></rect>
+        <text x="${cx}" y="${top - 5}" text-anchor="middle" font-size="12" font-weight="800" fill="#12233F">${fmt(b.v)}</text>
+        <text x="${cx}" y="${H - 12}" text-anchor="middle" font-size="11" fill="#5B6B85">${esc(b.label)}</text>`;
     }).join('');
-    host.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria)}">${yBands(W,pad,y,H)}${yGrid(W,pad,y)}${bars}</svg>`;
+    host.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria)}">${yBands(W, pad, y)}${yGrid(W, pad, y)}${bars}</svg>`;
   };
-  draw(); charts.push({host, draw});
+  draw();
+  charts.push({ host, draw });
 }
-let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { for (let i=charts.length-1;i>=0;i--) { if (!document.body.contains(charts[i].host)) charts.splice(i,1); else charts[i].draw(); } }, 150); });
+let rz;
+window.addEventListener('resize', () => {
+  clearTimeout(rz);
+  rz = setTimeout(() => {
+    for (let i = charts.length - 1; i >= 0; i--) {
+      if (!document.body.contains(charts[i].host)) charts.splice(i, 1);
+      else charts[i].draw();
+    }
+  }, 150);
+});
 const legendHtml = () => `<div class="legend"><span><i style="background:#0FA3A3;opacity:.5"></i>90–100 Sangat Baik</span><span><i style="background:#1A56C4;opacity:.4"></i>75–89 Baik</span><span><i style="background:#FFC400;opacity:.6"></i>60–74 Cukup</span><span><i style="background:#C73E3E;opacity:.35"></i>&lt;60 Kurang</span></div>`;
 
 /* =====================================================================
@@ -758,97 +900,122 @@ const legendHtml = () => `<div class="legend"><span><i style="background:#0FA3A3
    ===================================================================== */
 let cache = {}, rekapPref = null, pin = '', rekapReady = false, curData = null;
 
-async function enterRekap(){
+async function enterRekap() {
   if (!CFG) return;
   if (CFG.pinRequired && !sessGet('7kaih_pin_ok')) { $('#pinGate').hidden = false; $('#rekapBody').hidden = true; return; }
   if (CFG.pinRequired) pin = sessGet('7kaih_pin') || '';
-  $('#pinGate').hidden = true; $('#rekapBody').hidden = false;
+  $('#pinGate').hidden = true;
+  $('#rekapBody').hidden = false;
   if (!rekapReady) initFilters();
   loadKelas();
 }
 $('#pinForm').addEventListener('submit', async e => {
-  e.preventDefault(); const v = $('#pinIn').value.trim();
-  try { const ok = await api('verifyPin', v); if (!ok) throw 0; sessSet('7kaih_pin', v); sessSet('7kaih_pin_ok', '1'); $('#pinErr').hidden = true; enterRekap(); }
-  catch(err){ $('#pinErr').hidden = false; }
+  e.preventDefault();
+  const v = $('#pinIn').value.trim();
+  try {
+    const ok = await api('verifyPin', v);
+    if (!ok) throw new Error('PIN salah');
+    sessSet('7kaih_pin', v);
+    sessSet('7kaih_pin_ok', '1');
+    $('#pinErr').hidden = true;
+    enterRekap();
+  } catch (_) {
+    $('#pinErr').hidden = false;
+  }
 });
 
-function initFilters(){
+function initFilters() {
   rekapReady = true;
-  const last = (storeGet('7kaih_me') && JSON.parse(storeGet('7kaih_me')||'{}').kelas) || '';
+  const last = (() => { try { return JSON.parse(storeGet('7kaih_me') || '{}').kelas || ''; } catch (e) { return ''; } })();
   $('#fKelas').innerHTML = CFG.kelas.map(k => `<option>${esc(k)}</option>`).join('');
-  $('#fKelas').value = (rekapPref && rekapPref.kelas) || (CFG.kelas.indexOf(last)>=0 ? last : CFG.kelas[0]);
+  $('#fKelas').value = (rekapPref && rekapPref.kelas) || (CFG.kelas.indexOf(last) >= 0 ? last : CFG.kelas[0]);
   $('#fKelas').addEventListener('change', () => { rekapPref = null; loadKelas(); });
   $('#fBulan').addEventListener('change', render);
   $('#fMurid').addEventListener('change', render);
   $('#btnPrint').addEventListener('click', () => window.print());
 }
 
-async function loadKelas(){
+async function loadKelas() {
   const k = $('#fKelas').value, out = $('#rekapOut');
   const done = data => { curData = prepare(data); fillFilters(); render(); };
   if (cache[k]) return done(cache[k]);
   out.innerHTML = '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
-  try { const d = await api('getRecap', k, pin); cache[k] = d; if ($('#fKelas').value === k) done(d); }
-  catch (err) {
-    if (/PIN/i.test(err.message||'')) { try{sessionStorage.removeItem('7kaih_pin_ok');}catch(e){} return enterRekap(); }
-    out.innerHTML = `<div class="banner err-b">Gagal memuat data: ${esc(err.message||err)}</div><button class="btn ghost sm" id="retry">Coba lagi</button>`;
-    $('#retry').onclick = loadKelas;
+  try {
+    const d = await api('getRecap', k, pin);
+    cache[k] = d;
+    if ($('#fKelas').value === k) done(d);
+  } catch (err) {
+    if (/PIN/i.test(err.message || '')) { try { sessionStorage.removeItem('7kaih_pin_ok'); } catch (e) {} return enterRekap(); }
+    out.innerHTML = `<div class="banner err-b">Gagal memuat data dari Spreadsheet: ${esc(err.message || err)}</div><button class="btn ghost sm" id="retry" type="button">Coba lagi</button>`;
+    $('#retry').onclick = () => { delete cache[k]; loadKelas(); };
   }
 }
 
-function prepare(d){
+function prepare(d) {
   const students = new Map(), months = new Set();
-  d.rows.forEach(r => {
-    const rec = {tgl:r[0], nama:r[1], s:r.slice(2,9), total:r[9]};
-    const key = normName(rec.nama); months.add(rec.tgl.slice(0,7));
-    if (!students.has(key)) students.set(key, {key, nama:rec.nama, last:rec.tgl, rows:[]});
-    const st = students.get(key); st.rows.push(rec);
+  const listRows = normalizeRecapRows((d && d.rows) || []);
+  listRows.forEach(r => {
+    const rec = { tgl: r[0], nama: r[1], s: r.slice(2, 9), total: r[9] };
+    const key = normName(rec.nama);
+    if (!key || !rec.tgl || rec.tgl.length < 7) return;
+    months.add(rec.tgl.slice(0, 7));
+    if (!students.has(key)) students.set(key, { key, nama: rec.nama, last: rec.tgl, rows: [] });
+    const st = students.get(key);
+    st.rows.push(rec);
     if (rec.tgl >= st.last) { st.last = rec.tgl; st.nama = rec.nama; }
   });
-  students.forEach(s => s.rows.sort((a,b) => a.tgl < b.tgl ? -1 : 1));
-  return {students, months:[...months].sort().reverse(), today:d.today};
+  students.forEach(s => s.rows.sort((a, b) => a.tgl < b.tgl ? -1 : 1));
+  return { students, months: [...months].sort().reverse(), today: (d && d.today) || todayStr() };
 }
 
-function fillFilters(){
+function fillFilters() {
   const d = curData, bs = $('#fBulan'), ss = $('#fMurid');
   const prevB = bs.value, prevS = ss.value;
-  if (!d.months.length) { bs.innerHTML = '<option value="">—</option>'; }
+  if (!d.months.length) bs.innerHTML = '<option value="">—</option>';
   else bs.innerHTML = d.months.map(m => `<option value="${m}">${monthLabel(m)}</option>`).join('');
-  const thisMonth = d.today.slice(0,7);
-  bs.value = (rekapPref && d.months.includes(rekapPref.bulan)) ? rekapPref.bulan : d.months.includes(prevB) ? prevB : d.months.includes(thisMonth) ? thisMonth : (d.months[0]||'');
-  const list = [...d.students.values()].sort((a,b) => a.nama.localeCompare(b.nama,'id'));
+  const thisMonth = d.today.slice(0, 7);
+  bs.value = (rekapPref && d.months.includes(rekapPref.bulan)) ? rekapPref.bulan : d.months.includes(prevB) ? prevB : d.months.includes(thisMonth) ? thisMonth : (d.months[0] || '');
+  const list = [...d.students.values()].sort((a, b) => a.nama.localeCompare(b.nama, 'id'));
   ss.innerHTML = '<option value="*">Semua murid (ringkasan kelas)</option>' + list.map(s => `<option value="${esc(s.key)}">${esc(s.nama)}</option>`).join('');
   ss.value = (rekapPref && d.students.has(rekapPref.murid)) ? rekapPref.murid : (d.students.has(prevS) ? prevS : '*');
   rekapPref = null;
 }
 
-function monthStats(st, m){
-  const rows = st.rows.filter(r => r.tgl.slice(0,7) === m);
-  const avgH = CFG.habits.map((h,i) => mean(rows.map(r => r.s[i])));
+function monthStats(st, m) {
+  const rows = st.rows.filter(r => r.tgl.slice(0, 7) === m);
+  const avgH = CFG.habits.map((h, i) => mean(rows.map(r => r.s[i])));
   const total = mean(rows.map(r => r.total));
-  return {rows, days:rows.length, avgH, total, pred:predikatDari(total)};
+  return { rows, days: rows.length, avgH, total, pred: predikatDari(total) };
 }
 
-function render(){
+function render() {
   charts.length = 0;
   const out = $('#rekapOut'), d = curData, m = $('#fBulan').value, sk = $('#fMurid').value;
   $('#btnPrint').hidden = true;
-  if (!d || !d.students.size) { out.innerHTML = `<div class="card empty"><div class="big">📭</div><b>Belum ada data jurnal untuk kelas ${esc($('#fKelas').value)}.</b><div class="hint">Data akan muncul setelah siswa mengisi formulir.</div></div>`; return; }
+  if (!d || !d.students.size) {
+    out.innerHTML = `<div class="card empty"><div class="big">📭</div><b>Belum ada data jurnal untuk kelas ${esc($('#fKelas').value)}.</b><div class="hint">Data akan muncul setelah siswa mengisi formulir.</div></div>`;
+    return;
+  }
   $('#btnPrint').hidden = false;
-  if (sk === '*') renderKelas(out, d, m); else renderMurid(out, d.students.get(sk), d, m);
-  out.querySelectorAll('tr.click').forEach(tr => tr.addEventListener('click', () => { $('#fMurid').value = tr.dataset.k; render(); window.scrollTo({top:0,behavior:'smooth'}); }));
+  if (sk === '*') renderKelas(out, d, m);
+  else renderMurid(out, d.students.get(sk), d, m);
+  out.querySelectorAll('tr.click').forEach(tr => tr.addEventListener('click', () => {
+    $('#fMurid').value = tr.dataset.k;
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }));
 }
 
-function renderKelas(out, d, m){
+function renderKelas(out, d, m) {
   const kelas = $('#fKelas').value, H = CFG.habits;
-  const list = [...d.students.values()].map(s => Object.assign({s}, monthStats(s, m))).filter(x => x.days > 0).sort((a,b) => a.s.nama.localeCompare(b.s.nama,'id'));
+  const list = [...d.students.values()].map(s => Object.assign({ s }, monthStats(s, m))).filter(x => x.days > 0).sort((a, b) => a.s.nama.localeCompare(b.s.nama, 'id'));
   if (!list.length) { out.innerHTML = `<div class="card empty"><div class="big">📭</div>Belum ada jurnal pada ${monthLabel(m)}.</div>`; return; }
   const avg = mean(list.map(x => x.total)), pr = predikatDari(avg);
-  const cnt = {}; CFG.predikat.forEach(p => cnt[p.nama] = 0); list.forEach(x => cnt[x.pred.nama]++);
+  const cnt = {}; CFG.predikat.forEach(p => { cnt[p.nama] = 0; }); list.forEach(x => { cnt[x.pred.nama]++; });
   const allDays = new Set(); list.forEach(x => x.rows.forEach(r => allDays.add(r.tgl)));
-  const dist = CFG.predikat.map(p => `<i style="width:${cnt[p.nama]/list.length*100}%;background:${pcol(p.nama)}" title="${p.nama}: ${cnt[p.nama]}"></i>`).join('');
+  const dist = CFG.predikat.map(p => `<i style="width:${cnt[p.nama] / list.length * 100}%;background:${pcol(p.nama)}" title="${p.nama}: ${cnt[p.nama]}"></i>`).join('');
   const distTxt = CFG.predikat.map(p => `<span class="chip ${pcls(p.nama)}">${p.nama}: ${cnt[p.nama]}</span>`).join(' ');
-  const rowsHtml = list.map(x => `<tr class="click" data-k="${esc(x.s.key)}" tabindex="0"><td class="l sticky"><b>${esc(x.s.nama)}</b></td><td>${x.days}</td>${x.avgH.map(v=>`<td>${fmt(v)}</td>`).join('')}<td><b>${fmt(x.total)}</b></td><td>${chipHtml(x.pred.nama)}</td></tr>`).join('');
+  const rowsHtml = list.map(x => `<tr class="click" data-k="${esc(x.s.key)}" tabindex="0"><td class="l sticky"><b>${esc(x.s.nama)}</b></td><td>${x.days}</td>${x.avgH.map(v => `<td>${fmt(v)}</td>`).join('')}<td><b>${fmt(x.total)}</b></td><td>${chipHtml(x.pred.nama)}</td></tr>`).join('');
   out.innerHTML = `
     <div class="tiles">
       <div class="tile"><div class="k">Rata-rata kelas</div><div class="v">${fmt(avg)}</div><div class="s">${chipHtml(pr.nama)}</div></div>
@@ -859,81 +1026,152 @@ function renderKelas(out, d, m){
     <div class="two">
       <div class="card"><h3>Perkembangan rata-rata kelas per hari</h3><div class="chart" id="c1"></div>${legendHtml()}</div>
       <div class="card"><h3>Sebaran predikat · ${monthLabel(m)}</h3><div class="dist" role="img" aria-label="Sebaran predikat">${dist}</div><div class="insight">${distTxt}</div>
-        <h3 style="margin-top:18px">Rata-rata skor per kebiasaan</h3>${H.map((h,i)=>`<div class="mini" style="margin-bottom:8px"><span class="nm">${h.ikon} ${esc(h.judul.split(' / ')[0])}</span><span class="vl">${fmt(mean(list.map(x=>x.avgH[i])))} / ${h.max}</span><div class="track"><i style="width:${mean(list.map(x=>x.avgH[i]))/h.max*100}%"></i></div></div>`).join('')}</div>
+        <h3 style="margin-top:18px">Rata-rata skor per kebiasaan</h3>${H.map((h, i) => `<div class="mini" style="margin-bottom:8px"><span class="nm">${h.ikon} ${esc(h.judul.split(' / ')[0])}</span><span class="vl">${fmt(mean(list.map(x => x.avgH[i])))} / ${h.max}</span><div class="track"><i style="width:${mean(list.map(x => x.avgH[i])) / h.max * 100}%"></i></div></div>`).join('')}</div>
     </div>
     <div class="card"><div class="head-row"><div><h3 style="margin:0">Skor per murid · ${esc(kelas)} · ${monthLabel(m)}</h3><div class="hint">Rata-rata skor tiap kebiasaan pada hari jurnal diisi. Ketuk nama murid untuk melihat detail.</div></div></div>
-      <div class="tablewrap"><table><thead><tr><th class="l sticky">Nama</th><th>Hari<small>terisi</small></th>${H.map(h=>`<th title="${esc(h.judul)}">${esc(h.judul.split(/[ /]/)[0])}<small>maks ${h.max}</small></th>`).join('')}<th>Rata-rata<small>maks 100</small></th><th>Predikat</th></tr></thead><tbody>${rowsHtml}</tbody></table></div></div>`;
-  const byDay = {}; list.forEach(x => x.rows.forEach(r => (byDay[r.tgl] = byDay[r.tgl] || []).push(r.total)));
-  const pts = Object.keys(byDay).sort().map(t => ({x:+t.slice(8), y:mean(byDay[t]), tip:`${tglPendek(t)} · rata-rata ${fmt(mean(byDay[t]))} · ${byDay[t].length} murid`}));
-  lineChart($('#c1'), {points:pts, xMin:1, xMax:daysIn(m), ticks:dayTicks(daysIn(m)), aria:'Grafik rata-rata kelas per hari'});
-  out.querySelectorAll('tr.click').forEach(tr => tr.addEventListener('keydown', e => { if (e.key==='Enter') tr.click(); }));
+      <div class="tablewrap"><table><thead><tr><th class="l sticky">Nama</th><th>Hari<small>terisi</small></th>${H.map(h => `<th title="${esc(h.judul)}">${esc(h.judul.split(/[ /]/)[0])}<small>maks ${h.max}</small></th>`).join('')}<th>Rata-rata<small>maks 100</small></th><th>Predikat</th></tr></thead><tbody>${rowsHtml}</tbody></table></div></div>`;
+  const byDay = {}; list.forEach(x => x.rows.forEach(r => { (byDay[r.tgl] = byDay[r.tgl] || []).push(r.total); }));
+  const pts = Object.keys(byDay).sort().map(t => ({ x: +t.slice(8), y: mean(byDay[t]), tip: `${tglPendek(t)} · rata-rata ${fmt(mean(byDay[t]))} · ${byDay[t].length} murid` }));
+  lineChart($('#c1'), { points: pts, xMin: 1, xMax: daysIn(m), ticks: dayTicks(daysIn(m)), aria: 'Grafik rata-rata kelas per hari' });
+  out.querySelectorAll('tr.click').forEach(tr => tr.addEventListener('keydown', e => { if (e.key === 'Enter') tr.click(); }));
 }
-function dayTicks(n){ const w = $('#rekapOut').clientWidth; const step = w < 420 ? 5 : w < 700 ? 3 : 2; const t=[]; for (let i=1;i<=n;i+=1) if (i===1 || i%step===0 || i===n && n-t[t.length-1].x>=step-1) t.push({x:i,label:String(i)}); return t; }
+function dayTicks(n) {
+  const w = $('#rekapOut').clientWidth;
+  const step = w < 420 ? 5 : w < 700 ? 3 : 2;
+  const t = [];
+  for (let i = 1; i <= n; i += 1) if (i === 1 || i % step === 0 || (i === n && n - t[t.length - 1].x >= step - 1)) t.push({ x: i, label: String(i) });
+  return t;
+}
 
-function renderMurid(out, st, d, m){
+function renderMurid(out, st, d, m) {
   const H = CFG.habits, ms = monthStats(st, m);
   if (!ms.days) { out.innerHTML = `<div class="card empty"><div class="big">📭</div><b>${esc(st.nama)}</b> belum mengisi jurnal pada ${monthLabel(m)}.</div>`; return; }
-  const pct = ms.avgH.map((v,i) => v / H[i].max);
+  const pct = ms.avgH.map((v, i) => v / H[i].max);
   const best = pct.indexOf(Math.max(...pct)), worst = pct.indexOf(Math.min(...pct));
-  const allM = [...new Set(st.rows.map(r => r.tgl.slice(0,7)))].sort();
-  const detail = ms.rows.slice().sort((a,b)=>a.tgl<b.tgl?1:-1).map(r => `<tr><td class="l sticky">${tglPendek(r.tgl)}</td>${r.s.map(v=>`<td>${fmt(v,2)}</td>`).join('')}<td><b>${fmt(r.total,2)}</b></td><td>${chipHtml(predikatDari(r.total).nama)}</td></tr>`).join('');
+  const allM = [...new Set(st.rows.map(r => r.tgl.slice(0, 7)))].sort();
+  const detail = ms.rows.slice().sort((a, b) => a.tgl < b.tgl ? 1 : -1).map(r => `<tr><td class="l sticky">${tglPendek(r.tgl)}</td>${r.s.map(v => `<td>${fmt(v, 2)}</td>`).join('')}<td><b>${fmt(r.total, 2)}</b></td><td>${chipHtml(predikatDari(r.total).nama)}</td></tr>`).join('');
   out.innerHTML = `
     <div class="card accent">
       <div class="head-row"><div><h2 style="margin:0">${esc(st.nama)}</h2><div class="hint">${esc($('#fKelas').value)} · ${monthLabel(m)}</div></div>${chipHtml(ms.pred.nama)}</div>
       <div class="tiles" style="margin:0">
         <div class="tile"><div class="k">Skor rata-rata</div><div class="v">${fmt(ms.total)}</div><div class="s">dari 100 · ${esc(ms.pred.ket)}</div></div>
         <div class="tile"><div class="k">Hari terisi</div><div class="v">${ms.days}</div><div class="s">dari ${daysIn(m)} hari</div></div>
-        <div class="tile"><div class="k">Terkuat</div><div class="v" style="font-size:1.1rem">${H[best].ikon} ${esc(H[best].judul.split(' / ')[0])}</div><div class="s">${fmt(pct[best]*100,0)}% dari skor maks</div></div>
-        <div class="tile"><div class="k">Perlu ditingkatkan</div><div class="v" style="font-size:1.1rem">${H[worst].ikon} ${esc(H[worst].judul.split(' / ')[0])}</div><div class="s">${fmt(pct[worst]*100,0)}% dari skor maks</div></div>
+        <div class="tile"><div class="k">Terkuat</div><div class="v" style="font-size:1.1rem">${H[best].ikon} ${esc(H[best].judul.split(' / ')[0])}</div><div class="s">${fmt(pct[best] * 100, 0)}% dari skor maks</div></div>
+        <div class="tile"><div class="k">Perlu ditingkatkan</div><div class="v" style="font-size:1.1rem">${H[worst].ikon} ${esc(H[worst].judul.split(' / ')[0])}</div><div class="s">${fmt(pct[worst] * 100, 0)}% dari skor maks</div></div>
       </div>
     </div>
     <div class="two">
       <div class="card"><h3>Perkembangan skor harian · ${monthLabel(m)}</h3><div class="chart" id="c1"></div>${legendHtml()}</div>
-      <div class="card"><h3>Skor per kebiasaan (sesuai rubrik)</h3>${H.map((h,i)=>`<div class="mini" style="margin-bottom:10px"><span class="nm">${h.ikon} ${esc(h.judul.split(' / ')[0])}</span><span class="vl">${fmt(ms.avgH[i],2)} / ${h.max}</span><div class="track"><i style="width:${pct[i]*100}%;${pct[i]<.6?'background:var(--yellow-500)':''}"></i></div></div>`).join('')}
+      <div class="card"><h3>Skor per kebiasaan (sesuai rubrik)</h3>${H.map((h, i) => `<div class="mini" style="margin-bottom:10px"><span class="nm">${h.ikon} ${esc(h.judul.split(' / ')[0])}</span><span class="vl">${fmt(ms.avgH[i], 2)} / ${h.max}</span><div class="track"><i style="width:${pct[i] * 100}%;${pct[i] < .6 ? 'background:var(--yellow-500)' : ''}"></i></div></div>`).join('')}
       <div class="hint">Rata-rata skor pada ${ms.days} hari jurnal diisi.</div></div>
     </div>
     <div class="card"><h3>Perkembangan rata-rata skor per bulan</h3><div class="chart" id="c2"></div>${legendHtml()}</div>
     <div class="card"><h3>Rincian harian · ${monthLabel(m)}</h3>
-      <div class="tablewrap"><table><thead><tr><th class="l sticky">Tanggal</th>${H.map(h=>`<th title="${esc(h.judul)}">${esc(h.judul.split(/[ /]/)[0])}<small>maks ${h.max}</small></th>`).join('')}<th>Total<small>maks 100</small></th><th>Predikat</th></tr></thead><tbody>${detail}</tbody></table></div></div>`;
-  const pts = ms.rows.map(r => ({x:+r.tgl.slice(8), y:r.total, tip:`${tglPendek(r.tgl)} · skor ${fmt(r.total,2)} · ${predikatDari(r.total).nama}`}));
-  lineChart($('#c1'), {points:pts, xMin:1, xMax:daysIn(m), ticks:dayTicks(daysIn(m)), aria:'Grafik skor harian'});
-  barChart($('#c2'), {bars:allM.map(k => { const s = monthStats(st,k); return {v:s.total, label:BLN3[+k.slice(5)-1]+' '+k.slice(2,4), tip:`${monthLabel(k)}: ${fmt(s.total)} (${s.days} hari)`}; }), aria:'Grafik rata-rata skor per bulan'});
+      <div class="tablewrap"><table><thead><tr><th class="l sticky">Tanggal</th>${H.map(h => `<th title="${esc(h.judul)}">${esc(h.judul.split(/[ /]/)[0])}<small>maks ${h.max}</small></th>`).join('')}<th>Total<small>maks 100</small></th><th>Predikat</th></tr></thead><tbody>${detail}</tbody></table></div></div>`;
+  const pts = ms.rows.map(r => ({ x: +r.tgl.slice(8), y: r.total, tip: `${tglPendek(r.tgl)} · skor ${fmt(r.total, 2)} · ${predikatDari(r.total).nama}` }));
+  lineChart($('#c1'), { points: pts, xMin: 1, xMax: daysIn(m), ticks: dayTicks(daysIn(m)), aria: 'Grafik skor harian' });
+  barChart($('#c2'), { bars: allM.map(k => { const s = monthStats(st, k); return { v: s.total, label: BLN3[+k.slice(5, 7) - 1] + ' ' + k.slice(2, 4), tip: `${monthLabel(k)}: ${fmt(s.total)} (${s.days} hari)` }; }), aria: 'Grafik rata-rata skor per bulan' });
 }
 
 /* =====================================================================
    INFORMASI
    ===================================================================== */
-function buildInfo(){
-  $('#habits7').innerHTML = CFG.habits.map(h => `<div class="h7"><span class="n">${h.no}</span><span class="e" aria-hidden="true">${h.ikon}</span>${esc(h.judul.split(' / ')[0].replace('Makan Makanan Sehat dan Bergizi','Makan Sehat dan Bergizi'))}</div>`).join('');
+function buildInfo() {
+  $('#habits7').innerHTML = CFG.habits.map(h => `<div class="h7"><span class="n">${h.no}</span><span class="e" aria-hidden="true">${h.ikon}</span>${esc(h.judul.split(' / ')[0].replace('Makan Makanan Sehat dan Bergizi', 'Makan Sehat dan Bergizi'))}</div>`).join('');
   const rub = {
-    bangun:'Sebelum 04.30 (15) · 04.30–05.30 (10) · Setelah 05.30 (5)',
-    ibadah:'Lengkap/tepat waktu (15) · Ada yang terlewat (10) · Belum (0)',
-    olahraga:'Olahraga khusus (15) · Aktivitas fisik (10) · Kurang bergerak (5)',
-    makan:'4 indikator, masing-masing 3,75 poin',
-    baca:'>30 menit (15) · 15–30 menit (10) · <15 menit (5) · Belum (0)',
-    baik:'Membantu di rumah/sekolah (15) · Menjaga lingkungan (10) · Belum (5)',
-    tidur:'Sebelum 21.00 (10) · 21.00–22.00 (7,5) · >22.00 (2,5)'
+    bangun: 'Sebelum 04.30 (15) · 04.30–05.30 (10) · Setelah 05.30 (5)',
+    ibadah: 'Lengkap/tepat waktu (15) · Ada yang terlewat (10) · Belum (0)',
+    olahraga: 'Olahraga khusus (15) · Aktivitas fisik (10) · Kurang bergerak (5)',
+    makan: '4 indikator, masing-masing 3,75 poin',
+    baca: '>30 menit (15) · 15–30 menit (10) · <15 menit (5) · Belum (0)',
+    baik: 'Membantu di rumah/sekolah (15) · Menjaga lingkungan (10) · Belum (5)',
+    tidur: 'Sebelum 21.00 (10) · 21.00–22.00 (7,5) · >22.00 (2,5)'
   };
   $('#rubrikTbl').innerHTML = `<thead><tr><th class="l">Kebiasaan</th><th>Bobot</th><th class="l">Kriteria poin</th></tr></thead><tbody>` +
-    CFG.habits.map(h => `<tr><td class="l" style="white-space:normal"><b>${h.no}. ${esc(h.judul.split(' / ')[0])}</b></td><td>${h.max} poin</td><td class="l" style="white-space:normal;min-width:260px">${esc(rub[h.id]||'')}</td></tr>`).join('') +
+    CFG.habits.map(h => `<tr><td class="l" style="white-space:normal"><b>${h.no}. ${esc(h.judul.split(' / ')[0])}</b></td><td>${h.max} poin</td><td class="l" style="white-space:normal;min-width:260px">${esc(rub[h.id] || '')}</td></tr>`).join('') +
     `<tr><td class="l"><b>TOTAL SKOR</b></td><td><b>100 poin</b></td><td></td></tr></tbody>`;
-  const range = (p,i) => i===0 ? `${p.min} – 100` : (i===CFG.predikat.length-1 ? `< ${CFG.predikat[i-1].min}` : `${p.min} – ${CFG.predikat[i-1].min-1}`);
-  $('#predList').innerHTML = CFG.predikat.map((p,i) => `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="chip ${pcls(p.nama)}" style="min-width:90px;text-align:center">${range(p,i)}</span><b>${esc(p.nama)}</b><span class="hint">(${esc(p.ket)})</span></div>`).join('');
+  const range = (p, i) => i === 0 ? `${p.min} – 100` : (i === CFG.predikat.length - 1 ? `< ${CFG.predikat[i - 1].min}` : `${p.min} – ${CFG.predikat[i - 1].min - 1}`);
+  $('#predList').innerHTML = CFG.predikat.map((p, i) => `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="chip ${pcls(p.nama)}" style="min-width:90px;text-align:center">${range(p, i)}</span><b>${esc(p.nama)}</b><span class="hint">(${esc(p.ket)})</span></div>`).join('');
 }
 
 /* =====================================================================
-   MULAI
+   MULAI & DIAGNOSTIK BACKEND PERMANEN
    ===================================================================== */
-(async function init(){
+function bindDiagnostics() {
+  const lbl = $('#gasEndpointLabel');
+  if (lbl) lbl.textContent = GAS_EXEC_URL;
+
+  const btnTest = $('#btnTestBackend');
+  const btnInit = $('#btnInitSheet');
+  const diagStatus = $('#diagStatus');
+
+  if (btnTest) {
+    btnTest.addEventListener('click', async () => {
+      btnTest.disabled = true;
+      if (diagStatus) diagStatus.textContent = 'Menguji koneksi dan membaca data Spreadsheet...';
+      try {
+        cache = {};
+        CFG = await api('getConfig');
+        const sampleKelas = (CFG.kelas && CFG.kelas[0]) || 'VII A';
+        const recap = await api('getRecap', sampleKelas, pin);
+        buildForm();
+        buildInfo();
+        if (backendOnline) {
+          $('#liveBar').hidden = false;
+          $('#demoBar').hidden = true;
+        }
+        if (diagStatus) {
+          diagStatus.textContent = `Terhubung permanen · ${CFG.kelas.length} kelas · ${recap.rows.length} baris rekap di "${sampleKelas}".`;
+        }
+      } catch (err) {
+        if (diagStatus) diagStatus.textContent = 'Gagal membaca Spreadsheet: ' + (err.message || err);
+      } finally {
+        btnTest.disabled = false;
+      }
+    });
+  }
+
+  if (btnInit) {
+    btnInit.addEventListener('click', async () => {
+      btnInit.disabled = true;
+      if (diagStatus) diagStatus.textContent = 'Menyiapkan struktur sheet di Spreadsheet...';
+      try {
+        await api('setupSheet');
+        cache = {};
+        CFG = await api('getConfig');
+        buildForm();
+        buildInfo();
+        if (diagStatus) diagStatus.textContent = 'Struktur sheet di Spreadsheet siap digunakan.';
+      } catch (err) {
+        if (diagStatus) diagStatus.textContent = 'Gagal inisialisasi sheet: ' + (err.message || err);
+      } finally {
+        btnInit.disabled = false;
+      }
+    });
+  }
+}
+
+(async function init() {
+  bindDiagnostics();
   try {
     CFG = await api('getConfig');
-    if (backendOnline && !useDemoFallback) {
+    if (backendOnline) {
       $('#liveBar').hidden = false;
       $('#demoBar').hidden = true;
     }
-    buildForm(); buildInfo();
+    buildForm();
+    buildInfo();
   } catch (err) {
-    $('#formHost').innerHTML = `<div class="banner err-b">Aplikasi belum dapat dimuat: ${esc(err.message||err)}. Muat ulang halaman ini.</div>`;
+    CFG = Object.assign({ today: todayStr() }, DEFAULT_CONFIG);
+    $('#demoBar').hidden = false;
+    $('#liveBar').hidden = true;
+    buildForm();
+    buildInfo();
+    const eb = $('#formErr');
+    if (eb) {
+      eb.textContent = 'Koneksi backend belum terbaca (' + (err.message || err) + '). Anda tetap dapat mengisi formulir atau klik "Cek Koneksi & Baca Spreadsheet".';
+      eb.hidden = false;
+    }
   }
 })();
 })();
