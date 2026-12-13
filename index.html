@@ -409,15 +409,7 @@ function normalizeRecapRows(rawRows) {
         : Math.round(scores.reduce((a, b) => a + b, 0) * 100) / 100;
       out.push([tgl, nama].concat(scores, [total]));
     }
-  });
-  return out;
-}
-
-const predOf = (t, list) => list.find(p => t >= p.min) || list[list.length - 1];
-
-let backendOnline = false;
-
-function callJsonp(url, timeoutMs = 12000) {
+function callJsonp(url, timeoutMs = 10000) {
   return new Promise((resolve, reject) => {
     const cbName = '__gasCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
     const sep = url.indexOf('?') >= 0 ? '&' : '?';
@@ -427,7 +419,7 @@ function callJsonp(url, timeoutMs = 12000) {
       if (done) return;
       done = true;
       cleanup();
-      reject(new Error('Waktu habis saat menghubungi Google Apps Script.'));
+      reject(new Error('Endpoint Google Apps Script tidak mengembalikan respons JSON (cek pengaturan akses Web App: Anyone).'));
     }, timeoutMs);
 
     function cleanup() {
@@ -447,7 +439,7 @@ function callJsonp(url, timeoutMs = 12000) {
       if (done) return;
       done = true;
       cleanup();
-      reject(new Error('Gagal memuat skrip dari endpoint Google Apps Script.'));
+      reject(new Error('Endpoint Google Apps Script gagal dimuat atau memerlukan izin akses akun.'));
     };
 
     script.src = `${url}${sep}callback=${encodeURIComponent(cbName)}&_t=${Date.now()}`;
@@ -469,20 +461,28 @@ async function callExecHttp(action, extra = {}) {
         redirect: 'follow',
         cache: 'no-store'
       });
-      if (resp.ok) {
-        const json = await resp.json();
-        if (!json.ok) throw new Error(json.error || 'Permintaan gagal');
-        return json.data !== undefined ? json.data : (json.valid !== undefined ? json.valid : json);
+      const text = await resp.text();
+      let json = null;
+      try {
+        json = JSON.parse(text);
+      } catch (_) {
+        throw new Error('Respons bukan JSON (kemungkinan halaman login Google atau deployment belum memakai kode terbaru).');
       }
-    } catch (_) {
-      // Fallback ke JSONP bila fetch terhalang CORS
+      if (!json || json.ok === false) {
+        throw new Error((json && json.error) || 'Permintaan gagal');
+      }
+      return json.data !== undefined ? json.data : (json.valid !== undefined ? json.valid : json);
+    } catch (fetchErr) {
+      try {
+        const jsonpData = await callJsonp(fullUrl);
+        if (jsonpData && jsonpData.ok === false) {
+          throw new Error(jsonpData.error || 'Permintaan gagal');
+        }
+        return jsonpData && jsonpData.data !== undefined ? jsonpData.data : (jsonpData && jsonpData.valid !== undefined ? jsonpData.valid : jsonpData);
+      } catch (_) {
+        throw fetchErr;
+      }
     }
-
-    const jsonpData = await callJsonp(fullUrl);
-    if (jsonpData && jsonpData.ok === false) {
-      throw new Error(jsonpData.error || 'Permintaan gagal');
-    }
-    return jsonpData && jsonpData.data !== undefined ? jsonpData.data : (jsonpData && jsonpData.valid !== undefined ? jsonpData.valid : jsonpData);
   }
 
   const bodyStr = JSON.stringify({ action, payload: extra.payload, pin: extra.pin, kelas: extra.kelas });
