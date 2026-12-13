@@ -35,6 +35,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .hero h1{margin:0;font-size:clamp(1.05rem,3.6vw,1.6rem);font-weight:800;line-height:1.2}
 .hero p{margin:2px 0 0;font-size:clamp(.82rem,2.6vw,1rem);opacity:.92;font-weight:600}
 .demo-bar{background:var(--yellow-100);color:#5b4300;font-size:.85rem;text-align:center;padding:6px 12px;border-bottom:1px solid #F0DC8A}
+.live-bar{background:var(--teal-50);color:#064e52;font-size:.82rem;text-align:center;padding:5px 12px;border-bottom:1px solid var(--teal-100);font-weight:700}
 
 /* ---------- Tabs (atas di desktop, bawah di HP) ---------- */
 .tabs{position:sticky;top:0;z-index:20;background:rgba(243,247,252,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
@@ -202,7 +203,7 @@ footer{max-width:1080px;margin:8px auto 24px;padding:0 16px;text-align:center;co
 
 /* ---------- Cetak ---------- */
 @media print{
-  .tabs,.progress,.no-print,.demo-bar{display:none!important}
+  .tabs,.progress,.no-print,.demo-bar,.live-bar{display:none!important}
   body{background:#fff;padding:0}
   .card,.tile{box-shadow:none;break-inside:avoid}
   .hero{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -222,7 +223,8 @@ footer{max-width:1080px;margin:8px auto 24px;padding:0 16px;text-align:center;co
     </div>
   </div>
 </header>
-<div class="demo-bar" id="demoBar" hidden>Mode demo: data hanya tersimpan di browser ini. Setelah dipasang di Google Apps Script, data otomatis masuk ke Spreadsheet.</div>
+<div class="live-bar" id="liveBar" hidden>Terhubung ke Backend Permanen Google Apps Script · Penyimpanan Otomatis ke Spreadsheet</div>
+<div class="demo-bar" id="demoBar" hidden>Mode demo lokal: data disimpan sementara di browser ini karena backend belum dapat dijangkau.</div>
 
 <nav class="tabs" aria-label="Menu utama">
   <div class="tabs-in" role="tablist">
@@ -310,11 +312,13 @@ footer{max-width:1080px;margin:8px auto 24px;padding:0 16px;text-align:center;co
 'use strict';
 
 /* =====================================================================
-   LAPISAN DATA: Google Apps Script (produksi) atau localStorage (demo)
+   LAPISAN DATA: Backend Permanen Google Apps Script (google.script.run
+   & endpoint /exec) dengan fallback demo lokal bila offline/gagal.
    ===================================================================== */
-const IS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
+const GAS_EXEC_URL = 'https://script.google.com/macros/s/AKfycbwLSqdEnE4XaRp9TY5b-GTipQtXnCg5q5ZgA6KB3tr_QrCDFeNZ2bQo_rn4Yeph6dZZzA/exec';
+const HAS_GAS_BRIDGE = typeof google !== 'undefined' && google.script && google.script.run;
 
-// Salinan rubrik untuk MODE DEMO saja. Pada produksi, data ini diambil dari Code.gs (getConfig).
+// Konfigurasi cadangan bila mode demo lokal aktif
 const DEMO_CONFIG = {
   habits: [
     {id:'bangun',no:1,judul:'Bangun Pagi',ikon:'⏰',tipe:'radio',max:15,tanya:'Jam berapa kamu bangun tidur pagi ini?',opsi:[{v:'a',label:'Sebelum pukul 04.30',pts:15},{v:'b',label:'Pukul 04.30 – 05.30',pts:10},{v:'c',label:'Setelah pukul 05.30',pts:5}]},
@@ -348,12 +352,11 @@ const demo = {
     return (this.mem = r);
   },
   seed(){
-    // data contoh agar grafik langsung terlihat; acak tetap (seeded)
     let s = 7; const rnd = () => (s = (s*16807) % 2147483647) / 2147483647;
     const names = {'VII A':DEMO_CONFIG.murid['VII A'].filter(n => n !== 'Siti Aisyah'), 'VIII B':DEMO_CONFIG.murid['VIII B']};
     const out = []; const now = new Date(); const pick = (h,w) => { let t=rnd(),a=0; for (let i=0;i<w.length;i++){a+=w[i]; if(t<=a) return h.opsi[i];} return h.opsi[h.opsi.length-1]; };
-    Object.keys(names).forEach(k => names[k].forEach((n,ni) => {
-      const skill = 0.45 + rnd()*0.5;   // kemampuan dasar murid
+    Object.keys(names).forEach(k => names[k].forEach((n) => {
+      const skill = 0.45 + rnd()*0.5;
       for (let d = 80; d >= 1; d--) {
         const dt = new Date(now); dt.setDate(now.getDate()-d);
         if (rnd() > 0.72 + skill*0.2) continue;
@@ -389,7 +392,7 @@ const demo = {
         this.save(rows);
         res({ok:true, updated:i>=0, nama, kelas:p.kelas, tanggal:p.tanggal, total:sc.total, skor:sc.skor, predikat:predOf(sc.total, DEMO_CONFIG.predikat)});
       } catch(e){ rej(e); }
-    }, 450));
+    }, 300));
   },
   getRecap(kelas){
     const rows = this.rows().filter(r => r.kelas===kelas).map(r => [r.tgl, r.nama].concat(r.s, [r.total]));
@@ -408,9 +411,85 @@ function scoreDemo(jaw){
 }
 const predOf = (t, list) => list.find(p => t >= p.min) || list[list.length-1];
 
-const api = (fn, ...args) => IS_GAS
-  ? new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(e => rej(new Error((e && e.message ? e.message : String(e)).replace(/^Error:\s*/,'')))) [fn](...args))
-  : demo[fn](...args);
+let backendOnline = false;
+let useDemoFallback = false;
+
+/**
+ * Memanggil endpoint HTTP Google Apps Script secara permanen.
+ */
+async function callExecHttp(action, extra = {}) {
+  const isWrite = action === 'submitJurnal';
+  if (!isWrite) {
+    const qs = new URLSearchParams({ action });
+    if (extra.kelas) qs.set('kelas', extra.kelas);
+    if (extra.pin) qs.set('pin', extra.pin);
+    const resp = await fetch(`${GAS_EXEC_URL}?${qs.toString()}`, {
+      method: 'GET',
+      redirect: 'follow',
+      cache: 'no-store'
+    });
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const json = await resp.json();
+    if (!json.ok) throw new Error(json.error || 'Permintaan gagal');
+    return json.data !== undefined ? json.data : json.valid;
+  } else {
+    // Menggunakan text/plain agar terhindar dari preflight CORS yang diblokir Apps Script
+    const resp = await fetch(GAS_EXEC_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action, payload: extra.payload, pin: extra.pin, kelas: extra.kelas }),
+      redirect: 'follow'
+    });
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const json = await resp.json();
+    if (!json.ok) throw new Error(json.error || 'Penyimpanan gagal');
+    return json.data;
+  }
+}
+
+/**
+ * Dispatcher utama API: utamakan `google.script.run` jika berjalan di dalam iframe GAS,
+ * lalu gunakan `GAS_EXEC_URL` permanen jika diakses dari luar.
+ */
+async function api(fn, ...args) {
+  if (useDemoFallback) {
+    return demo[fn](...args);
+  }
+
+  if (HAS_GAS_BRIDGE) {
+    try {
+      const res = await new Promise((resolve, reject) => {
+        google.script.run
+          .withSuccessHandler(resolve)
+          .withFailureHandler(err => reject(new Error((err && err.message ? err.message : String(err)).replace(/^Error:\s*/,''))))
+          [fn](...args);
+      });
+      backendOnline = true;
+      return res;
+    } catch (gasErr) {
+      // Coba fallback ke URL /exec permanen jika bridge gagal
+    }
+  }
+
+  try {
+    let res;
+    if (fn === 'getConfig') res = await callExecHttp('getConfig');
+    else if (fn === 'verifyPin') res = await callExecHttp('verifyPin', { pin: args[0] });
+    else if (fn === 'submitJurnal') res = await callExecHttp('submitJurnal', { payload: args[0] });
+    else if (fn === 'getRecap') res = await callExecHttp('getRecap', { kelas: args[0], pin: args[1] });
+    else throw new Error('Fungsi tidak dikenal: ' + fn);
+    backendOnline = true;
+    return res;
+  } catch (httpErr) {
+    if (fn === 'getConfig') {
+      useDemoFallback = true;
+      $('#demoBar').hidden = false;
+      $('#liveBar').hidden = true;
+      return demo.getConfig();
+    }
+    throw httpErr;
+  }
+}
 
 /* =====================================================================
    UTILITAS
@@ -504,7 +583,6 @@ function buildForm(){
     <button class="btn primary block" id="btnKirim" type="submit">Kirim Jurnal</button>
   </form>`;
 
-  // isi ulang identitas terakhir (kenyamanan)
   const me = (() => { try { return JSON.parse(storeGet('7kaih_me')||'null'); } catch(e){ return null; } })();
   if (me && CFG.kelas.indexOf(me.kelas)>=0) { $('#kelas').value = me.kelas; fillNama(); if ((CFG.murid[me.kelas]||[]).indexOf(me.nama)>=0) $('#nama').value = me.nama; }
 
@@ -530,7 +608,6 @@ function answered(h){
 function onFormChange(e){
   const f = $('#jurnal');
   if (e && e.target && e.target.id === 'kelas' && e.type === 'change') fillNama();
-  // checkbox "belum ada" bersifat eksklusif terhadap pilihan lainnya
   if (e && e.target && e.target.type==='checkbox' && e.type==='change') {
     const n = e.target.name;
     if (n.endsWith('_none') && e.target.checked) $$(`input[name="${n.replace('_none','')}"]`, f).forEach(c => c.checked = false);
@@ -582,7 +659,7 @@ async function onSubmit(e){
   try {
     const r = await api('submitJurnal', p);
     storeSet('7kaih_me', JSON.stringify({nama:p.nama, kelas:p.kelas}));
-    cache = {}; // data rekap perlu dimuat ulang
+    cache = {};
     showResult(r);
   } catch (err) {
     eb.textContent = 'Jurnal belum tersimpan: ' + (err.message || err) + ' Silakan coba lagi.';
@@ -719,7 +796,6 @@ async function loadKelas(){
   }
 }
 
-// Kelompokkan baris per murid (kunci = nama dinormalkan) dan per bulan
 function prepare(d){
   const students = new Map(), months = new Set();
   d.rows.forEach(r => {
@@ -787,7 +863,6 @@ function renderKelas(out, d, m){
     </div>
     <div class="card"><div class="head-row"><div><h3 style="margin:0">Skor per murid · ${esc(kelas)} · ${monthLabel(m)}</h3><div class="hint">Rata-rata skor tiap kebiasaan pada hari jurnal diisi. Ketuk nama murid untuk melihat detail.</div></div></div>
       <div class="tablewrap"><table><thead><tr><th class="l sticky">Nama</th><th>Hari<small>terisi</small></th>${H.map(h=>`<th title="${esc(h.judul)}">${esc(h.judul.split(/[ /]/)[0])}<small>maks ${h.max}</small></th>`).join('')}<th>Rata-rata<small>maks 100</small></th><th>Predikat</th></tr></thead><tbody>${rowsHtml}</tbody></table></div></div>`;
-  // grafik rata-rata kelas per hari
   const byDay = {}; list.forEach(x => x.rows.forEach(r => (byDay[r.tgl] = byDay[r.tgl] || []).push(r.total)));
   const pts = Object.keys(byDay).sort().map(t => ({x:+t.slice(8), y:mean(byDay[t]), tip:`${tglPendek(t)} · rata-rata ${fmt(mean(byDay[t]))} · ${byDay[t].length} murid`}));
   lineChart($('#c1'), {points:pts, xMin:1, xMax:daysIn(m), ticks:dayTicks(daysIn(m)), aria:'Grafik rata-rata kelas per hari'});
@@ -850,9 +925,12 @@ function buildInfo(){
    MULAI
    ===================================================================== */
 (async function init(){
-  if (!IS_GAS) $('#demoBar').hidden = false;
   try {
     CFG = await api('getConfig');
+    if (backendOnline && !useDemoFallback) {
+      $('#liveBar').hidden = false;
+      $('#demoBar').hidden = true;
+    }
     buildForm(); buildInfo();
   } catch (err) {
     $('#formHost').innerHTML = `<div class="banner err-b">Aplikasi belum dapat dimuat: ${esc(err.message||err)}. Muat ulang halaman ini.</div>`;
