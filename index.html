@@ -409,6 +409,12 @@ function normalizeRecapRows(rawRows) {
         : Math.round(scores.reduce((a, b) => a + b, 0) * 100) / 100;
       out.push([tgl, nama].concat(scores, [total]));
     }
+  });
+  return out;
+}
+
+let backendOnline = false;
+
 function callJsonp(url, timeoutMs = 10000) {
   return new Promise((resolve, reject) => {
     const cbName = '__gasCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
@@ -565,7 +571,7 @@ async function api(fn, ...args) {
   else if (fn === 'verifyPin') res = await callExecHttp('verifyPin', { pin: args[0] });
   else if (fn === 'submitJurnal') res = await callExecHttp('submitJurnal', { payload: args[0] });
   else if (fn === 'getRecap') res = await callExecHttp('getRecap', { kelas: args[0], pin: args[1] });
-  else if (fn === 'setupSheet') res = await callExecHttp('setup');
+  else if (fn === 'setupSheet') res = await callExecHttp('getConfig');
   else if (fn === 'ping') res = await callExecHttp('ping');
   else throw new Error('Fungsi tidak dikenal: ' + fn);
 
